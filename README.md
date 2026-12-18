@@ -944,3 +944,303 @@ Estas decisões orientam a futura implementação, mas não substituem a aprova�
 10. World Health Organization. *Management of alcohol withdrawal — mhGAP Evidence Centre.* [WHO](https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme/evidence-centre/alcohol-use-disorders/management-of-alcohol-withdrawal).
 
 **Nota sobre a evidência:** as referências têm populações, métodos e objetivos diferentes. Elas fundamentam decisões de desenho e cautela; não comprovam que o App-ego, como produto, seja eficaz. A eficácia e a segurança das funcionalidades deverão ser avaliadas em estudos próprios.
+
+---
+
+# 15. Especificação técnica de testes e documentação
+
+Esta seção complementa os fundamentos científicos da seção 14 e transforma os oito fundamentos em cenários verificáveis. Ela define o comportamento esperado do sistema, os dados de teste, a matriz de cobertura e os critérios para considerar uma implementação aprovada.
+
+**Status:** especificação documental. Os cenários abaixo ainda não significam que testes automatizados ou funcionalidades já tenham sido implementados ou executados.
+
+## 15.1. Objetivo e convenções
+
+Cada requisito técnico deverá ser rastreável até pelo menos um teste. Os testes devem verificar tanto o comportamento correto quanto os casos em que o sistema precisa recusar uma conclusão, uma operação ou uma notificação.
+
+Convenções:
+- **Dado:** estado inicial ou pré-condição.
+- **Quando:** ação executada.
+- **Então:** resultado obrigatório.
+- **Teste unitário:** valida uma função ou regra isolada.
+- **Teste de integração:** valida a interação entre módulos, persistência e serviços.
+- **Teste de segurança:** valida autenticação, autorização, isolamento e proteção de dados.
+- **Teste ponta a ponta (E2E):** valida um fluxo completo pela interface.
+- **Teste de regressão:** garante que uma correção não quebre um comportamento previamente aprovado.
+
+Os identificadores REQ-01.1 a REQ-08.12 referem-se aos requisitos definidos na especificação técnica dos oito fundamentos. A implementação deverá manter esses identificadores nos casos de teste, sempre que possível.
+
+## 15.2. Matriz de testes dos oito fundamentos
+
+### Fundamento 1 — Registro próximo ao acontecimento (EMA)
+
+| ID | Cenário | Resultado esperado | Tipo |
+|---|---|---|---|
+| T01-01 | Registrar evento ocorrido às 14h e digitado às 16h | Preservar `occurredAt` e `recordedAt` distintos | Unitário/integração |
+| T01-02 | Salvar registro sem emoção ou contexto | Aceitar campos opcionais sem criar valores | Unitário |
+| T01-03 | Editar um registro antigo | Preservar horário original e atualizar `correctedAt` | Integração |
+| T01-04 | Registrar evento retrospectivo em outro fuso | Preservar instante e fuso informado corretamente | Integração |
+| T01-05 | Enviar duas vezes a mesma requisição por falha de rede | Evitar duplicação indevida por mecanismo de idempotência ou controle equivalente | Integração |
+| T01-06 | Usuário A tentar consultar registro do usuário B | Negar acesso | Segurança |
+
+### Fundamento 2 — Análise funcional
+
+| ID | Cenário | Resultado esperado | Tipo |
+|---|---|---|---|
+| T02-01 | Episódio com ansiedade relatada antes | Armazenar ansiedade como antecedente relatado | Unitário |
+| T02-02 | Registro com vários antecedentes | Preservar todos sem sobrescrever valores | Unitário/integração |
+| T02-03 | Antecedente recorrente em episódios | Descrever associação observada, sem declarar causa | Unitário |
+| T02-04 | Consequência não informada | Manter ausência sem inventar consequência | Unitário |
+| T02-05 | Usuário corrigir interpretação anterior | Preservar relato original e histórico da correção conforme política definida | Integração |
+
+### Fundamento 3 — Exposição e comparação contextual
+
+| ID | Cenário | Resultado esperado | Tipo |
+|---|---|---|---|
+| T03-01 | 2 episódios em 10 exposições registradas | Exibir 2/10 e 20%, com período e contagens | Unitário |
+| T03-02 | 1 episódio em 2 exposições | Exibir amostra pequena e evitar conclusão forte | Unitário |
+| T03-03 | Contexto sem exposição registrada | Exibir proporção indisponível, nunca zero | Unitário |
+| T03-04 | Período com baixa cobertura | Sinalizar limitação dos dados | Integração |
+| T03-05 | Comparar contextos com denominadores diferentes | Mostrar numerador e denominador de cada contexto | Unitário |
+| T03-06 | Contexto frequente, mas também frequente sem episódio | Não classificar risco usando apenas contagem bruta | Unitário |
+
+**Regra de validação:** o cálculo de proporção somente poderá usar exposições observadas e classificadas de forma compatível. O sistema deverá mostrar a definição operacional de exposição usada no relatório. Se os dados não permitirem determinar o denominador, o resultado será “não calculável”.
+
+### Fundamento 4 — Resistência e fatores protetores
+
+| ID | Cenário | Resultado esperado | Tipo |
+|---|---|---|---|
+| T04-01 | Registrar vontade resistida | Classificar como `resistance`, não como `episode` | Unitário |
+| T04-02 | Registrar estratégia em ocasiões diferentes | Apresentar recorrência com quantidade e contexto | Unitário |
+| T04-03 | Mesma estratégia com resultados variados | Preservar a variação, sem rotular como solução garantida | Unitário |
+| T04-04 | Episódio sem resistência relatada | Não criar evento de resistência | Unitário |
+| T04-05 | Apoio recebido sem estratégia identificada | Armazenar apoio independentemente da estratégia | Integração |
+
+### Fundamento 5 — Dados ausentes e subnotificação
+
+| ID | Cenário | Resultado esperado | Tipo |
+|---|---|---|---|
+| T05-01 | Dia sem qualquer registro | Não classificar como dia sem episódio | Unitário |
+| T05-02 | Campo marcado como desconhecido | Preservar estado desconhecido | Unitário |
+| T05-03 | Registro incompleto | Permitir salvamento e indicar incompletude | Integração |
+| T05-04 | Período com poucos registros | Exibir alerta de cobertura limitada | Integração |
+| T05-05 | Notificação ignorada | Não inferir episódio, resistência ou abstinência | Unitário |
+| T05-06 | Usuário escolhe “prefiro não responder” | Não substituir por valor padrão | E2E |
+| T05-07 | Usuário pausa lembretes | Respeitar pausa sem penalização ou alteração dos registros | Integração |
+
+### Fundamento 6 — Hipóteses e incerteza
+
+| ID | Cenário | Resultado esperado | Tipo |
+|---|---|---|---|
+| T06-01 | Um único episódio em um contexto | No máximo sinal inicial; não declarar padrão confirmado | Unitário |
+| T06-02 | Recorrência sem confirmação do usuário | Manter como hipótese do sistema | Integração |
+| T06-03 | Usuário rejeita hipótese | Registrar rejeição e não apresentá-la como reconhecida | Integração |
+| T06-04 | Novos dados contradizem hipótese | Recalcular e permitir reduzir sua classificação | Unitário/integração |
+| T06-05 | Hipótese analisada em período posterior | Avaliar estabilidade com dados temporalmente separados | Integração |
+| T06-06 | Dados insuficientes ou baixa cobertura | Não produzir pontuação de confiança enganosa | Unitário |
+| T06-07 | Alteração de algoritmo | Preservar versão da regra/modelo usada em cada análise | Integração |
+
+### Fundamento 7 — Apoio adaptativo e notificações
+
+| ID | Cenário | Resultado esperado | Tipo |
+|---|---|---|---|
+| T07-01 | Notificações desativadas | Não enviar notificação contextual | Integração |
+| T07-02 | Horário silencioso ativo | Adiar ou suprimir envio conforme preferência definida | Unitário/integração |
+| T07-03 | Hipótese sem evidência suficiente | Não enviar alerta contextual | Unitário |
+| T07-04 | Sugestão ignorada | Registrar interação sem inferir resultado comportamental | Integração |
+| T07-05 | Sugestão seguida de período sem episódio | Não afirmar que a mensagem evitou o episódio | Unitário |
+| T07-06 | Limite de frequência atingido | Bloquear envio adicional no intervalo configurado | Integração |
+| T07-07 | Usuário solicita ajuda manualmente | Disponibilizar fluxo de apoio sem depender de previsão | E2E |
+| T07-08 | Conteúdo sensível em tela bloqueada | Usar texto discreto conforme preferência de privacidade | E2E |
+
+### Fundamento 8 — Segurança, escopo e governança
+
+| ID | Cenário | Resultado esperado | Tipo |
+|---|---|---|---|
+| T08-01 | Usuário A tenta ler dados do usuário B | Operação negada no servidor/banco, não apenas ocultada na interface | Segurança |
+| T08-02 | Usuário A tenta alterar ou excluir dados do usuário B | Operação negada | Segurança |
+| T08-03 | Requisição sem autenticação para área privada | Acesso negado | Segurança |
+| T08-04 | Objetivo de categoria diferente | Não reutilizar automaticamente regras específicas de outra categoria | Unitário |
+| T08-05 | Usuário solicita exportação | Exportar somente dados autorizados daquele usuário | Integração |
+| T08-06 | Usuário solicita exclusão | Executar fluxo documentado de exclusão e tratar cópias/derivados conforme política | Integração/segurança |
+| T08-07 | Usuário desativa apoio contextual | Continuar registros e análises permitidas sem notificações contextuais | Integração |
+| T08-08 | Texto do algoritmo parece diagnóstico ou prescrição | Bloquear conteúdo fora do escopo aprovado | Teste de conteúdo |
+| T08-09 | Dados sensíveis aparecem em logs | Não registrar conteúdo sensível desnecessário | Segurança |
+| T08-10 | Tentativa de acesso a recurso de outro usuário por identificador alterado | Negar acesso, inclusive em chamadas diretas à API | Segurança |
+
+## 15.3. Cenários integrados de ponta a ponta
+
+Os cenários abaixo validam o percurso completo, não apenas funções isoladas.
+
+### E2E-01 — Vontade resistida
+
+1. Usuário abre a opção de registrar vontade.
+2. Informa intensidade e contexto, se desejar.
+3. Informa que resistiu e registra uma estratégia.
+4. Salva o registro.
+5. Consulta o histórico.
+
+**Aprovação:** o evento aparece como resistência; não incrementa o total de episódios; estratégia e contexto permanecem associados ao registro.
+
+### E2E-02 — Episódio retrospectivo
+
+1. Usuário escolhe registrar um episódio ocorrido anteriormente.
+2. Informa a data e o horário aproximados.
+3. Deixa campos opcionais vazios.
+4. Salva e abre o histórico.
+
+**Aprovação:** o horário do acontecimento é distinto do horário de registro; os campos ausentes continuam ausentes; o registro pode ser corrigido.
+
+### E2E-03 — Hipótese com evidência limitada
+
+1. O sistema recebe poucos registros associados a um contexto.
+2. Executa a análise.
+3. Apresenta sinal inicial e limitações.
+4. Usuário rejeita ou deixa a hipótese em aberto.
+
+**Aprovação:** o sistema não declara padrão confirmado, preserva a resposta do usuário e não envia notificação contextual sem autorização e evidência suficiente.
+
+### E2E-04 — Contexto com e sem episódio
+
+1. Usuário registra oportunidades em um contexto.
+2. Em algumas oportunidades registra episódio; em outras, informa que não houve episódio.
+3. Consulta a análise do contexto.
+
+**Aprovação:** o sistema mostra episódios, exposições, denominador, período e limitações. O resultado não usa dias sem registro como exposições sem episódio.
+
+### E2E-05 — Privacidade e isolamento
+
+1. Usuário A cria registros.
+2. Usuário B autentica em outra sessão.
+3. Usuário B tenta consultar os identificadores dos registros de A por interface e chamada direta.
+
+**Aprovação:** nenhum dado de A é retornado a B; a autorização é aplicada na camada de dados/servidor.
+
+### E2E-06 — Notificações desativadas
+
+1. Usuário desativa notificações contextuais.
+2. Uma hipótese elegível é atualizada.
+3. O mecanismo de prevenção processa os pontos de decisão.
+
+**Aprovação:** nenhum alerta contextual é enviado; registros e análises continuam funcionando normalmente.
+
+## 15.4. Conjunto de dados simulados para testes
+
+Os testes deverão usar dados sintéticos, sem informações reais de usuários. O conjunto mínimo recomendado inclui:
+
+| Caso | Dados simulados | Resultado que deve ser protegido |
+|---|---|---|
+| D-01 | Um episódio isolado | Não confirmar padrão |
+| D-02 | 10 exposições, 2 episódios | Proporção 2/10, com amostra visível |
+| D-03 | 2 exposições, 1 episódio | Sinalizar baixa quantidade de dados |
+| D-04 | 20 exposições, nenhum episódio registrado | Distinguir zero episódios observados de ausência de registro |
+| D-05 | Dia sem check-in | Não presumir abstinência |
+| D-06 | Vontade resistida com estratégia | Contabilizar resistência e estratégia |
+| D-07 | Estratégia com resultados diferentes | Preservar resultados heterogêneos |
+| D-08 | Hipótese rejeitada pelo usuário | Preservar rejeição |
+| D-09 | Notificações desligadas | Não enviar alerta |
+| D-10 | Usuários A e B com registros distintos | Impedir cruzamento de dados |
+| D-11 | Registro retrospectivo em fuso diferente | Preservar instante e fuso |
+| D-12 | Campos opcionais ausentes | Não fabricar valores |
+
+**Atenção ao caso D-04:** “zero episódios observados em exposições registradas” não é a mesma coisa que “nenhum episódio aconteceu no período”. A interface deverá usar a primeira formulação e informar a cobertura dos registros.
+
+Os dados sintéticos devem ser versionados junto dos testes, sem nomes, e-mails, relatos ou identificadores de pessoas reais.
+
+## 15.5. Testes de qualidade estatística e temporal
+
+Além dos cenários funcionais, as funções de análise deverão ter testes específicos para:
+
+- denominador zero: retornar resultado indisponível, sem divisão por zero;
+- contagens: nunca apresentar mais episódios associados do que eventos válidos na população analisada;
+- períodos: respeitar início, fim e fuso horário escolhidos;
+- duplicidade: evitar contagem dupla de um mesmo evento;
+- filtros: garantir que filtro por usuário, meta, categoria e período não misture conjuntos;
+- atualização: recalcular análises quando um registro for corrigido ou excluído;
+- reprodutibilidade: mesmos dados, mesma versão de regra e mesmas configurações devem gerar o mesmo resultado;
+- incerteza: amostras pequenas e baixa cobertura devem limitar a linguagem e a classificação;
+- validação temporal: dados futuros de avaliação não podem ser usados na construção da hipótese avaliada;
+- rastreabilidade: cada resultado analítico deve permitir identificar os registros e a versão de regra que o originaram, respeitando privacidade e minimização.
+
+Não se deve fixar um limiar estatístico universal antes de definir categoria, volume de dados, finalidade e custo de falsos positivos e falsos negativos.
+
+## 15.6. Estratégia de automação dos testes
+
+A tecnologia de testes deverá ser escolhida depois da aprovação da stack da aplicação. A especificação não pressupõe Jest, Vitest, Playwright ou qualquer outro framework.
+
+A estratégia mínima será:
+
+1. **Testes unitários:** funções de classificação, cálculo, validação, datas, estados ausentes e regras de notificação.
+2. **Testes de integração:** persistência, autenticação, autorização, atualização, exclusão, exportação e serviços de notificação.
+3. **Testes de segurança:** isolamento entre usuários, acesso direto a recursos, validação de permissões e exposição em logs.
+4. **Testes E2E:** fluxos completos de registro, histórico, hipóteses, preferências e prevenção.
+5. **Regressão:** executar a suíte relevante a cada alteração de regra, cálculo ou fluxo.
+6. **CI:** executar verificações e testes automaticamente em mudanças propostas e antes de publicação, quando a infraestrutura estiver definida.
+
+Os testes de autorização devem validar a proteção real no backend ou banco de dados. Esconder botões ou filtrar dados somente na interface não é considerado segurança suficiente.
+
+## 15.7. Documentação técnica obrigatória
+
+Cada módulo do algoritmo deverá documentar:
+
+| Documento | Conteúdo obrigatório |
+|---|---|
+| Contrato de dados | Campos, tipos, obrigatoriedade, estados ausentes e validações |
+| Regras de negócio | Entradas, saídas, condições e exceções |
+| Regra analítica | Fórmula, denominador, período, limitações e versão |
+| Hipótese | Evidências, registros considerados, estado e resposta do usuário |
+| Notificação | Consentimento, ponto de decisão, regra de envio, frequência e supressões |
+| Segurança | Modelo de acesso, isolamento, retenção, exportação e exclusão |
+| Testes | Identificador, cenário, dados, resultado esperado e resultado executado |
+| Histórico de mudanças | Versão, data, alteração, motivo e impacto esperado |
+
+### Modelo de documentação de uma regra analítica
+
+- **ID:** identificador estável da regra.
+- **Nome:** título legível.
+- **Objetivo:** pergunta que a regra tenta responder.
+- **Entradas:** campos e eventos necessários.
+- **Exclusões:** dados inválidos, duplicados ou não comparáveis.
+- **Cálculo:** fórmula e definição do denominador.
+- **Saída:** resultado, contagens, período e limitações.
+- **Incerteza:** situações em que não é possível concluir.
+- **Versão:** versão da regra aplicada.
+- **Testes:** identificadores dos testes que cobrem a regra.
+
+## 15.8. Critérios de aprovação para uma entrega
+
+Uma entrega relacionada ao algoritmo só poderá ser considerada aprovada quando:
+
+- [ ] Todos os requisitos alterados estiverem ligados a testes identificados.
+- [ ] Os testes unitários aplicáveis estiverem aprovados.
+- [ ] Os testes de integração aplicáveis estiverem aprovados.
+- [ ] Os testes de isolamento e autorização estiverem aprovados.
+- [ ] Os cenários E2E afetados estiverem aprovados.
+- [ ] Nenhum dado ausente for transformado em episódio, resistência ou abstinência.
+- [ ] Episódios, vontades e resistências permanecerem separados.
+- [ ] Comparações contextuais mostrarem numerador, denominador e período.
+- [ ] Hipóteses forem explicáveis, revisáveis e não determinísticas.
+- [ ] Notificações respeitarem consentimento, horários e limites de frequência.
+- [ ] Alterações em regras analíticas tiverem versão e histórico.
+- [ ] Documentação e testes forem atualizados junto com a implementação.
+- [ ] Falhas conhecidas, limitações e testes não executados forem declarados.
+
+Um teste documentado não é um teste aprovado. O relatório de cada entrega deverá distinguir **não implementado**, **não executado**, **aprovado** e **reprovado**.
+
+## 15.9. Fora do escopo dos testes do MVP
+
+Não fazem parte da aprovação do MVP:
+
+- comprovar previsão individual de recaída;
+- afirmar eficácia clínica do aplicativo;
+- diagnosticar transtornos;
+- prescrever tratamento;
+- inferir causalidade a partir de correlações observacionais;
+- usar dados reais sensíveis em ambientes de teste sem base legal, autorização e controles adequados.
+
+Qualquer futura etapa preditiva exigirá protocolo de validação próprio, dados adequados, avaliação prospectiva, calibração, análise de falsos alertas, avaliação de danos e revisão ética e de segurança.
+
+## 15.10. Regra de manutenção desta documentação
+
+Quando um requisito mudar, a documentação, os dados simulados e os testes correspondentes deverão ser atualizados na mesma alteração de desenvolvimento. Requisitos removidos ou substituídos devem permanecer rastreáveis no histórico de mudanças; não se deve apagar silenciosamente uma regra que já tenha orientado decisões de produto.
+
+**Resultado esperado:** o App-ego deverá evoluir com rastreabilidade entre pesquisa, requisito, implementação e teste. A existência desta documentação não comprova que o algoritmo esteja implementado; ela estabelece como a implementação deverá ser verificada.
