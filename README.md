@@ -375,3 +375,324 @@ Antes de iniciar a implementação, precisamos decidir:
 **Próximo marco:** fechar o escopo do MVP, validar os fluxos e definir a arquitetura técnica antes de iniciar a implementação.
 
 O App-ego deverá evoluir como um sistema de aprendizado pessoal: compreender o que antecede os momentos difíceis, descobrir o que ajuda a enfrentá-los e transformar esse conhecimento em prevenção prática.
+
+
+---
+
+# 13. Arquitetura e organização do código
+
+Esta seção complementa a documentação funcional e científica acima. **As seções anteriores deste README devem ser preservadas sem alterações.**
+
+O objetivo da arquitetura é evitar que o projeto concentre funcionalidades em poucos arquivos grandes, misture interface com regras de negócio ou crie dependências que tornem mudanças arriscadas. O código será organizado em pastas e subpastas por responsabilidade, com módulos funcionais independentes.
+
+## 13.1. Abordagem arquitetural
+
+A proposta é utilizar uma **arquitetura de monólito modular**, organizada por funcionalidades (*Feature-Based Architecture*) e separação de responsabilidades.
+
+Isso significa:
+- uma aplicação e uma base de código;
+- módulos funcionais com responsabilidades bem definidas;
+- regras de negócio separadas da interface;
+- acesso a dados concentrado em serviços ou repositórios;
+- possibilidade de testar e evoluir cada módulo sem comprometer os demais.
+
+Microserviços não são necessários nesta fase. A arquitetura poderá evoluir quando houver uma necessidade concreta, sem antecipar complexidade operacional.
+
+## 13.2. Estrutura de pastas proposta
+
+A estrutura abaixo é o padrão de organização planejado. Ela representa a arquitetura desejada, não arquivos que já tenham sido implementados.
+
+```text
+app-ego/
+│
+├── public/                           # Arquivos públicos estáticos
+│   ├── images/
+│   ├── icons/
+│   └── fonts/
+│
+├── docs/                             # Documentação do projeto
+│   ├── pesquisa/
+│   │   ├── artigos-cientificos.md
+│   │   ├── fundamentacao-teorica.md
+│   │   └── referencias.md
+│   │
+│   ├── arquitetura/
+│   │   ├── estrutura-do-projeto.md
+│   │   ├── modelo-de-dados.md
+│   │   ├── fluxo-do-aplicativo.md
+│   │   └── seguranca.md
+│   │
+│   └── produto/
+│       ├── requisitos.md
+│       └── roadmap.md
+│
+├── src/                              # Código-fonte da aplicação
+│   │
+│   ├── app/                          # Inicialização e composição
+│   │   ├── routes/
+│   │   ├── providers/
+│   │   ├── layouts/
+│   │   └── config/
+│   │
+│   ├── components/                   # Componentes compartilhados
+│   │   ├── ui/
+│   │   ├── forms/
+│   │   ├── charts/
+│   │   ├── feedback/
+│   │   └── navigation/
+│   │
+│   ├── features/                     # Módulos por funcionalidade
+│   │   ├── authentication/
+│   │   │   ├── components/
+│   │   │   ├── hooks/
+│   │   │   ├── services/
+│   │   │   └── pages/
+│   │   │
+│   │   ├── onboarding/
+│   │   │   ├── components/
+│   │   │   ├── forms/
+│   │   │   ├── services/
+│   │   │   └── pages/
+│   │   │
+│   │   ├── goals/
+│   │   │   ├── components/
+│   │   │   ├── hooks/
+│   │   │   ├── services/
+│   │   │   └── pages/
+│   │   │
+│   │   ├── dashboard/
+│   │   │   ├── components/
+│   │   │   └── pages/
+│   │   │
+│   │   ├── episodes/
+│   │   │   ├── components/
+│   │   │   ├── forms/
+│   │   │   ├── hooks/
+│   │   │   ├── services/
+│   │   │   └── pages/
+│   │   │
+│   │   ├── urges/
+│   │   │   ├── components/
+│   │   │   ├── forms/
+│   │   │   ├── services/
+│   │   │   └── pages/
+│   │   │
+│   │   ├── patterns/
+│   │   │   ├── components/
+│   │   │   ├── analysis/
+│   │   │   ├── services/
+│   │   │   └── pages/
+│   │   │
+│   │   ├── prevention/
+│   │   │   ├── components/
+│   │   │   ├── plans/
+│   │   │   ├── services/
+│   │   │   └── pages/
+│   │   │
+│   │   ├── notifications/
+│   │   │   ├── components/
+│   │   │   ├── rules/
+│   │   │   └── services/
+│   │   │
+│   │   └── settings/
+│   │       ├── components/
+│   │       ├── services/
+│   │       └── pages/
+│   │
+│   ├── core/                         # Regras centrais e independentes
+│   │   ├── domain/
+│   │   ├── algorithms/
+│   │   ├── validation/
+│   │   └── errors/
+│   │
+│   ├── services/                     # Integrações compartilhadas
+│   │   ├── database/
+│   │   ├── storage/
+│   │   ├── analytics/
+│   │   └── notifications/
+│   │
+│   ├── hooks/                        # Hooks compartilhados
+│   ├── utils/                        # Funções auxiliares pequenas
+│   ├── types/                        # Tipos compartilhados
+│   ├── constants/                    # Constantes globais
+│   └── styles/                       # Estilos globais
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+│
+├── .env.example
+├── .gitignore
+├── package.json
+├── README.md
+└── arquivos de configuração do framework
+```
+
+A estrutura real poderá incluir arquivos de configuração adicionais exigidos pelo framework escolhido. Em uma aplicação Vite, por exemplo, o arquivo `index.html` fica na raiz do projeto e funciona como ponto de entrada da aplicação; não deve ser colocado em `public/`.
+
+## 13.3. Responsabilidade das camadas
+
+| Pasta | Responsabilidade |
+|---|---|
+| `app/` | Inicialização, rotas, layouts e configuração da aplicação |
+| `components/` | Componentes visuais genéricos e reutilizáveis |
+| `features/` | Funcionalidades e fluxos próprios de cada módulo |
+| `core/` | Entidades, regras de domínio, validações e algoritmos centrais |
+| `services/` | Integrações compartilhadas com banco, armazenamento e serviços externos |
+| `hooks/` | Hooks reutilizáveis entre funcionalidades |
+| `utils/` | Funções auxiliares sem regra de negócio complexa |
+| `types/` | Tipos e contratos compartilhados |
+| `constants/` | Valores constantes compartilhados |
+| `styles/` | Estilos globais e tokens visuais |
+| `tests/` | Testes unitários, de integração e ponta a ponta |
+| `docs/` | Pesquisa, decisões, arquitetura e documentação do produto |
+
+## 13.4. Responsabilidade dos módulos funcionais
+
+### authentication — autenticação
+Responsável por login, sessão, encerramento de sessão, recuperação de acesso e proteção das áreas privadas.
+
+### onboarding — primeiro acesso
+Responsável por apresentar o aplicativo, coletar as informações iniciais necessárias e orientar a configuração da jornada.
+
+### goals — metas
+Responsável por criar, consultar e atualizar a meta que o usuário deseja acompanhar, incluindo a estratégia escolhida.
+
+### dashboard — painel inicial
+Responsável por apresentar progresso, resumos, atalhos e informações relevantes. Não deve concentrar regras de análise ou consultas dispersas ao banco.
+
+### episodes — episódios de queda
+Responsável por registrar, editar e consultar episódios, incluindo data, horário, local, contexto e antecedentes relatados. Não executa a análise global de padrões.
+
+### urges — vontades e situações de risco
+Responsável por registrar vontade ou craving, intensidade, contexto, estratégias utilizadas e resultado, inclusive quando não houve consumo.
+
+### patterns — identificação de padrões
+Responsável por organizar e analisar os registros, identificar recorrências e apresentar hipóteses com evidências e incerteza explícitas.
+
+### prevention — prevenção personalizada
+Responsável por transformar padrões avaliados pelo usuário em planos de enfrentamento, estratégias e acompanhamento dos resultados.
+
+### notifications — notificações
+Responsável por regras de envio, agendamento, preferências, consentimento e histórico das notificações. Deve respeitar os horários e controles definidos pelo usuário.
+
+### settings — configurações
+Responsável por preferências, privacidade, segurança, notificações, exportação e solicitações de exclusão de dados.
+
+## 13.5. Organização interna do módulo de padrões
+
+O módulo `patterns/` é estratégico e deve manter cada análise separada. A proposta inicial é:
+
+```text
+patterns/
+├── components/
+├── analysis/
+│   ├── analyze-time.ts
+│   ├── analyze-location.ts
+│   ├── analyze-emotions.ts
+│   ├── analyze-context.ts
+│   ├── analyze-combinations.ts
+│   ├── compare-outcomes.ts
+│   ├── calculate-confidence.ts
+│   └── generate-patterns.ts
+├── services/
+└── pages/
+```
+
+Cada analisador terá uma responsabilidade delimitada. A combinação dos resultados será feita por uma camada coordenadora. Os algoritmos devem ser independentes de componentes visuais e de tecnologias específicas de banco de dados.
+
+A análise deverá distinguir recorrência de causalidade, considerar a frequência de exposição aos contextos e comparar episódios com situações em que houve vontade sem consumo ou resistência. A quantidade de registros, a qualidade dos dados e a incerteza devem acompanhar as hipóteses apresentadas.
+
+## 13.6. Como os módulos se relacionam
+
+Fluxo conceitual de dados:
+
+```mermaid
+flowchart TD
+    A[Usuário] --> B[episodes / urges]
+    B --> C[Serviços de registros]
+    C --> D[(Banco de dados)]
+    D --> E[patterns]
+    E --> F[Identificação de padrões]
+    F --> G[prevention]
+    G --> H[Plano personalizado]
+    H --> I[notifications]
+    I --> A
+    A --> J[Feedback sobre a estratégia]
+    J --> D
+```
+
+Regras de dependência:
+- Os módulos de registro não dependem dos algoritmos de análise.
+- O módulo de padrões consome registros por contratos e serviços definidos.
+- O módulo de prevenção consome hipóteses e padrões, sem reimplementar sua análise.
+- O módulo de notificações recebe planos e regras autorizados; não decide sozinho que o usuário está prestes a recair.
+- A interface não acessa diretamente o banco de dados.
+- O armazenamento não deve ser responsável por decidir regras clínicas ou de produto.
+
+## 13.7. Padrões obrigatórios de desenvolvimento
+
+1. Cada arquivo deve ter uma responsabilidade principal e um escopo compreensível.
+2. Componentes visuais não devem executar consultas diretas ao banco.
+3. Formulários e validações devem ser separados quando tiverem lógica própria.
+4. Algoritmos devem ser independentes da interface.
+5. Consultas e gravações devem ficar em serviços ou repositórios definidos.
+6. Tipos e contratos devem ser explícitos, evitando estruturas de dados improvisadas.
+7. Funcionalidades compartilhadas devem ser reutilizadas sem criar dependências circulares.
+8. Evitar arquivos genéricos e concentradores, como `helpers.ts`, `functions.ts` ou `everything.ts`.
+9. Quando um arquivo crescer e acumular responsabilidades, dividir por função, não apenas por quantidade de linhas.
+10. Cada módulo deve ter testes proporcionais à sua responsabilidade.
+11. Erros, estados de carregamento e ausência de dados devem ser tratados de forma consistente.
+12. Não criar abstrações, serviços ou dependências antes de existir uma necessidade real.
+13. Mudanças em um módulo não devem exigir alterações internas em módulos não relacionados.
+14. Dados sensíveis devem ser tratados conforme as regras de segurança e privacidade do projeto.
+
+O objetivo não é impor um limite artificial de linhas por arquivo, mas evitar concentração de responsabilidades e dependências difíceis de manter.
+
+## 13.8. Estratégia de testes
+
+- **Unitários:** validar funções, regras de domínio, cálculos e algoritmos isoladamente.
+- **Integração:** verificar comunicação entre módulos, serviços e persistência.
+- **Ponta a ponta (E2E):** validar os fluxos reais do usuário, do registro à prevenção.
+- **Segurança:** testar autenticação, autorização, isolamento entre usuários e proteção de dados sensíveis.
+
+Os algoritmos de padrões devem possuir cenários de teste com dados controlados, incluindo amostras pequenas, dados ausentes, contextos recorrentes sem queda e situações de resistência.
+
+## 13.9. Ordem de implementação da arquitetura
+
+1. Fundação do projeto, configurações, padrões de código e testes.
+2. Autenticação, autorização e segurança.
+3. Onboarding e metas.
+4. Registro de episódios de queda.
+5. Registro de vontades e situações de resistência.
+6. Histórico e painel inicial.
+7. Identificação de padrões e apresentação de hipóteses.
+8. Planos personalizados de prevenção.
+9. Notificações configuráveis e acompanhamento.
+10. Validação, testes e evolução contínua.
+
+A implementação deve ser incremental. Não é necessário criar antecipadamente todas as pastas e arquivos vazios; cada módulo será estruturado quando sua etapa começar.
+
+## 13.10. Tecnologia: decisão pendente
+
+A combinação **React + TypeScript + Vite + Firebase** foi considerada como uma opção para a implementação, mas ainda precisa ser formalmente aprovada antes da criação dos arquivos de configuração e da estrutura executável.
+
+A escolha deverá considerar:
+- experiência de desenvolvimento e manutenção;
+- autenticação e isolamento dos dados;
+- persistência segura de registros sensíveis;
+- suporte a notificações;
+- testes automatizados;
+- hospedagem e custos;
+- possibilidade de evoluir a análise de padrões sem acoplar o código ao fornecedor.
+
+Se Vite for escolhido, sua documentação oficial confirma o suporte ao template React com TypeScript e esclarece que o `index.html` é o ponto de entrada na raiz e que a transformação de TypeScript não substitui a verificação de tipos. Por isso, a checagem de tipos deverá fazer parte dos scripts de validação do projeto.
+
+Referências técnicas:
+- [Vite — Getting Started](https://vite.dev/guide/)
+- [Vite — Features: TypeScript](https://vite.dev/guide/features.html)
+
+---
+
+**Status da arquitetura:** proposta documentada; estrutura ainda não implementada no repositório. A próxima decisão é aprovar a tecnologia e o escopo técnico do MVP antes de criar a aplicação.
