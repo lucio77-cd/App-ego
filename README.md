@@ -696,3 +696,251 @@ Referências técnicas:
 ---
 
 **Status da arquitetura:** proposta documentada; estrutura ainda não implementada no repositório. A próxima decisão é aprovar a tecnologia e o escopo técnico do MVP antes de criar a aplicação.
+
+ 
+---
+
+# 14. Pesquisa aprofundada: fundamentos para o algoritmo de aprendizado pessoal
+
+Esta seção registra a pesquisa realizada para aprofundar os fundamentos científicos, metodológicos e de segurança do App-ego. Ela complementa as seções anteriores sem substituí-las.
+
+**Escopo:** transformar os achados em requisitos de produto e princípios para um futuro algoritmo. Esta documentação não significa que o algoritmo já esteja implementado, validado clinicamente ou apto a prever recaídas.
+
+## 14.1. Síntese executiva
+
+A literatura sustenta a utilidade de acompanhar, no cotidiano, desejo/craving, estados emocionais, pistas ambientais, contexto e comportamento, especialmente em pesquisas sobre uso de substâncias. A avaliação ecológica momentânea (EMA) permite observar variações dentro da mesma pessoa e reduz a dependência de lembranças retrospectivas. Uma revisão de 91 estudos encontrou associação positiva entre craving e uso em grande parte dos estudos, e observou que a proximidade temporal entre avaliação e consumo importa. Entretanto, a revisão era composta majoritariamente por estudos com fumantes, o que limita a generalização para outras substâncias e comportamentos.
+
+A pesquisa sobre intervenções adaptativas no momento oportuno (JITAI) fornece um desenho útil para a etapa de prevenção: pontos de decisão, variáveis de personalização, opções de apoio e regras explícitas. Contudo, uma revisão sistemática de JITAIs para uso de substâncias encontrou evidências de eficácia mistas, estudos heterogêneos e limitações de infraestrutura, segurança e avaliação. Portanto, a existência de um padrão pessoal não prova que uma notificação vá evitá-lo.
+
+A análise funcional descrita em materiais clínicos organiza antecedentes, comportamento e consequências. Isso sugere que o App-ego deve registrar não apenas o que veio antes do episódio, mas também a resposta da pessoa e o que aconteceu depois. A mesma análise deve incluir situações difíceis em que a pessoa conseguiu agir de outra maneira, pois elas ajudam a identificar estratégias e fatores protetores.
+
+**Conclusão central:** o algoritmo deve começar como um sistema transparente de organização e comparação de experiências individuais. A identificação de recorrências vem antes de qualquer estimativa preditiva; notificações devem ser apoio opcional, não alertas de certeza.
+
+## 14.2. Oito fundamentos que orientarão o algoritmo
+
+### Fundamento 1 — Registros próximos ao acontecimento (EMA)
+
+A EMA (Ecological Momentary Assessment) coleta experiências, estados e comportamentos no ambiente cotidiano, repetidamente e próximos do momento em que ocorrem. A revisão de Serre et al. (2015) analisou 91 estudos sobre craving e uso de substâncias. A maioria encontrou associação positiva entre craving e uso, e a relação foi mais forte quando a avaliação ocorreu temporalmente próxima ao consumo. Os autores também observaram variação dentro e entre indivíduos.
+
+**Decisões para o App-ego:**
+- permitir registro imediato e registro retrospectivo identificado como tal;
+- armazenar data, hora, fuso horário e momento em que o registro foi efetivamente criado;
+- oferecer registro rápido de vontade, episódio, resistência e situação cotidiana;
+- permitir intensidade e evolução da vontade em mais de um momento;
+- evitar questionários longos e repetitivos;
+- permitir que a pessoa escolha se deseja lembretes breves de acompanhamento.
+
+**Limite:** a EMA melhora a observação do cotidiano, mas não elimina esquecimento, subnotificação, viés de resposta ou erros de interpretação.
+
+### Fundamento 2 — Análise funcional: antecedente, comportamento e consequência
+
+O capítulo da SAMHSA sobre redução de danos e prevenção de recorrência recomenda análise funcional das situações e sinais que antecedem o comportamento. O roteiro considera antecedentes (ambiente, frequência, pessoas, pensamentos e acontecimentos), comportamento e consequências. A literatura de terapia cognitivo-comportamental também destaca a identificação de situações de risco e o desenvolvimento de habilidades de enfrentamento.
+
+**Decisões para o App-ego:**
+- estruturar o registro em três momentos: antes, durante e depois;
+- registrar pensamentos, emoções, ambiente, companhia e atividade, quando a pessoa souber;
+- registrar o que a pessoa fez em resposta à situação;
+- registrar consequências imediatas percebidas, sem presumir que sejam causas;
+- permitir respostas desconhecidas, múltiplas e texto livre;
+- oferecer reflexão pós-episódio sem culpa e sem julgamento.
+
+**Limite:** análise funcional é uma ferramenta de compreensão e planejamento; o aplicativo não deve se apresentar como terapeuta nem afirmar que identificou a causa de um comportamento.
+
+### Fundamento 3 — Exposição ao contexto e comparação dentro da própria pessoa
+
+Contar quantas vezes um local ou emoção aparece antes de episódios pode produzir conclusões enganosas. Um contexto muito frequente na vida da pessoa pode aparecer em muitos episódios simplesmente porque há muita exposição a ele. A literatura EMA evidencia variação intraindividual e entre indivíduos; o desenho JITAI também recomenda considerar mudanças dinâmicas de estado e contexto.
+
+**Decisões para o App-ego:**
+- comparar episódios com oportunidades/contextos registrados sem episódio;
+- quando possível, estimar a frequência de episódios e vontades em relação às ocasiões de exposição, não apenas contar ocorrências;
+- diferenciar “quantidade de episódios neste contexto” de “proporção de exposições a este contexto que tiveram episódio”;
+- comparar a pessoa consigo mesma em períodos e contextos diferentes;
+- não classificar automaticamente um local, pessoa ou horário como gatilho por frequência bruta;
+- exibir o tamanho da amostra e o período analisado.
+
+**Limite:** se a pessoa só registra momentos difíceis, o denominador de exposição fica incompleto. O aplicativo deve mostrar essa limitação, não preencher lacunas por suposição.
+
+### Fundamento 4 — Fatores protetores, resistência e estratégias
+
+A análise funcional e os materiais de prevenção de recorrência destacam a importância de avaliar habilidades de enfrentamento, situações de risco que foram superadas e recursos de apoio. A SAMHSA também destaca apoio social, apoio entre pares, metas escolhidas pela pessoa e diferentes caminhos de recuperação.
+
+**Decisões para o App-ego:**
+- tratar resistência como um evento de primeira classe, não como um registro secundário;
+- registrar estratégias usadas, apoio recebido, mudanças de ambiente e resultado percebido;
+- registrar ocasiões sem vontade ou sem episódio, quando a pessoa desejar;
+- identificar fatores que aparecem em situações bem-sucedidas;
+- permitir que o usuário marque estratégias como úteis, pouco úteis ou prejudiciais;
+- recomendar revisão de estratégias com base na experiência relatada, sem declarar eficácia clínica.
+
+**Limite:** uma estratégia que ajudou em uma ocasião pode não funcionar em outra. O algoritmo deve mostrar contexto e variabilidade, evitando transformar uma experiência isolada em regra universal.
+
+### Fundamento 5 — Dados ausentes, subnotificação e fadiga de registro
+
+A ausência de registro não significa ausência de vontade ou de episódio. Estudos de EMA distinguem ausência conhecida (por exemplo, não responder a um lembrete) e ausência oculta (não registrar um evento que ocorreu). A subnotificação pode enviesar estimativas; a fadiga pode fazer a participação diminuir com o tempo. O desenho de JITAIs também recomenda prever explicitamente como as regras funcionarão quando variáveis estiverem ausentes.
+
+**Decisões para o App-ego:**
+- distinguir “não aconteceu”, “não sei”, “prefiro não responder” e “não registrei”;
+- nunca interpretar silêncio, falta de abertura do aplicativo ou notificação ignorada como abstinência ou como episódio;
+- registrar a origem e a qualidade temporal do dado;
+- identificar períodos com baixa cobertura de registros;
+- reduzir a frequência de perguntas quando houver sinais de fadiga;
+- permitir pausa nos lembretes sem penalizar o usuário;
+- exibir baixa cobertura como limitação da análise.
+
+**Limite:** não se deve imputar automaticamente um episódio ou uma resistência para preencher dados ausentes. Métodos estatísticos de correção de viés só devem ser introduzidos com justificativa, avaliação e testes adequados.
+
+### Fundamento 6 — Hipóteses graduais, incerteza e validação temporal
+
+Os estudos de craving e EMA sustentam associações, não uma regra universal para prever episódios individuais. A teoria e a pesquisa sobre JITAI também enfatizam personalização dinâmica e evidência empírica para selecionar variáveis. Antes de usar qualquer previsão, é necessário demonstrar que ela funciona em dados futuros, e não apenas nos mesmos dados usados para criá-la.
+
+**Decisões para o App-ego:**
+- apresentar hipóteses com evidências observáveis e nível de incerteza;
+- manter separados: relato do usuário, recorrência calculada, hipótese do sistema e reconhecimento do usuário;
+- usar estados graduais como “sinal inicial”, “recorrência observada” e “padrão reconhecido pelo usuário”;
+- não adotar um número fixo universal de episódios para confirmar um padrão;
+- exigir quantidade e qualidade mínimas de dados, exposição comparável e cobertura temporal;
+- validar qualquer estimativa em períodos posteriores, sem treinar e testar nos mesmos eventos;
+- avaliar calibração, falsos alertas, alertas não emitidos, estabilidade e utilidade percebida antes de usar linguagem preditiva.
+
+**Limite:** no MVP, o produto deve descrever padrões observados, não calcular uma probabilidade de recaída. Mesmo um modelo que tenha bom desempenho médio pode falhar para uma pessoa ou mudar quando sua rotina muda.
+
+### Fundamento 7 — Apoio adaptativo no momento oportuno (JITAI)
+
+Uma JITAI adapta o tipo ou a quantidade de apoio ao estado e contexto mutáveis da pessoa. O modelo conceitual inclui pontos de decisão, variáveis de personalização, opções de intervenção e regras de decisão. Revisões de JITAIs para uso de substâncias encontraram resultados promissores em engajamento, mas evidência de eficácia mista e limitações metodológicas. Ensaios micro-randomizados são uma abordagem de pesquisa para avaliar efeitos de componentes de intervenção em resultados próximos no tempo.
+
+**Decisões para o App-ego:**
+- começar com lembretes programados escolhidos pelo usuário;
+- oferecer apoio contextual somente depois de haver evidência pessoal suficiente e autorização explícita;
+- definir claramente ponto de decisão, variável utilizada, mensagem possível e regra de envio;
+- incluir a opção “não enviar” como resultado válido;
+- considerar receptividade, horário de silêncio, frequência máxima e fadiga;
+- permitir que o usuário peça ajuda manualmente, sem depender do algoritmo;
+- avaliar primeiro resultados próximos, como revisão do plano, uso de uma estratégia ou utilidade percebida;
+- não afirmar que a notificação impediu um episódio apenas porque não houve episódio depois dela.
+
+**Limite:** JITAI é um desenho de intervenção, não prova de eficácia. A eficácia das mensagens do App-ego precisará ser avaliada separadamente.
+
+### Fundamento 8 — Escopo específico, segurança e governança
+
+A Organização Mundial da Saúde reconhece transtorno do jogo e transtorno de jogos digitais na CID-11, mas isso não significa que qualquer uso intenso de tecnologia, atividade sexual, compra ou hábito seja automaticamente uma dependência clínica. A literatura recente mostra diferenças na força da evidência, nos critérios e nos instrumentos entre condições relacionadas a comportamentos. Portanto, não se deve aplicar sem validação um algoritmo treinado para álcool ou tabaco a apostas, jogos ou outras atividades.
+
+Além disso, os registros do App-ego podem revelar dados sensíveis, incluindo informações relacionadas à saúde e à vida sexual. A LGPD exige finalidade, adequação, necessidade, transparência, segurança e base legal apropriada para o tratamento; dados pessoais sensíveis têm regras específicas. A OMS recomenda manejo assistido da abstinência de álcool em pessoas com dependência, com atenção ao risco de complicações.
+
+**Decisões para o App-ego:**
+- definir separadamente o comportamento/substância acompanhado e a população para a qual cada regra foi estudada;
+- não presumir equivalência científica entre substâncias e comportamentos;
+- não diagnosticar, prescrever tratamento ou orientar interrupção abrupta de substâncias ou medicamentos;
+- apresentar orientação para buscar assistência profissional quando necessário;
+- criar fluxo de segurança para situações de risco imediato, intoxicação ou possível abstinência grave;
+- coletar apenas os dados necessários, com controles de acesso, criptografia, retenção e exclusão;
+- não usar registros sensíveis para publicidade;
+- manter histórico de consentimentos, preferências e notificações;
+- avaliar obrigações legais e bases de tratamento com orientação especializada antes do lançamento.
+
+**Limite:** esta seção documenta requisitos de produto e não substitui avaliação clínica, jurídica ou de segurança da informação.
+
+## 14.3. Modelo de dados recomendado após a pesquisa
+
+O modelo deve representar eventos e também a qualidade da informação. Uma proposta conceitual:
+
+| Grupo | Campos propostos | Observações |
+|---|---|---|
+| Identificação | id, userId, goalId | Isolamento por usuário |
+| Tipo de evento | eventType | episode, urge, resistance, neutral_checkin, support_checkin |
+| Tempo | occurredAt, recordedAt, timezone | Distingue quando ocorreu de quando foi registrado |
+| Contexto | locationCategory, activity, socialContext | Localização precisa é opcional |
+| Estado interno | emotions, thoughts, urgeIntensity | Valores opcionais, com escalas explicadas |
+| Antecedentes | antecedents, perceivedCues | Relato do usuário, não causa comprovada |
+| Comportamento | behaviorDescription, amountOrDuration | Campos específicos conforme a categoria acompanhada |
+| Consequências | immediateOutcome, laterOutcome | Percepção relatada |
+| Estratégias | strategiesUsed, supportReceived, strategyOutcome | Inclui o que ajudou ou não |
+| Qualidade | recordingMode, completeness, unknownFields | Não transforma ausência em resposta negativa |
+| Revisão | userInterpretation, correctedAt | Permite corrigir ou contestar hipótese |
+
+Os campos específicos de quantidade, duração e unidade deverão ser definidos para cada comportamento acompanhado. Não se deve forçar um esquema clínico universal em categorias diferentes.
+
+## 14.4. Regras de análise: o que o algoritmo poderá fazer
+
+O algoritmo deverá operar em camadas:
+
+1. **Qualidade dos dados:** verificar cobertura, datas, duplicidade, respostas desconhecidas e registro retrospectivo.
+2. **Descrição:** resumir frequências, intensidade, evolução e distribuição temporal, sempre mostrando o denominador disponível.
+3. **Comparação contextual:** comparar episódios, vontades, resistências e check-ins neutros por exposição e período.
+4. **Análise funcional:** organizar antecedentes, comportamento, consequências e estratégias.
+5. **Hipóteses:** apontar recorrências candidatas, combinações e fatores protetores, com evidências e limitações.
+6. **Revisão humana:** permitir que o usuário confirme, corrija, rejeite ou deixe em aberto cada hipótese.
+7. **Planejamento:** associar hipóteses reconhecidas a planos escolhidos pelo usuário.
+8. **Apoio e avaliação:** enviar mensagens autorizadas e avaliar a utilidade percebida e os resultados próximos, sem presumir causalidade.
+
+### Exemplo de saída aceitável
+
+“Nos registros das últimas seis semanas, a vontade foi relatada com maior frequência em noites de sexta-feira, especialmente após situações de estresse. Há poucos registros de comparação nesse período, então ainda não é possível concluir que esse contexto represente um padrão estável. Você reconhece essa situação como difícil?”
+
+### Exemplo de saída não aceitável
+
+“Você tem 87% de chance de recair na sexta-feira.”
+
+O segundo exemplo não deve ser utilizado sem um modelo validado, dados suficientes, avaliação prospectiva, calibração e demonstração de benefício e segurança. Mesmo nessas condições, a comunicação precisa evitar determinismo.
+
+## 14.5. Etapas de maturidade do algoritmo
+
+| Etapa | Capacidade | Permitido comunicar |
+|---|---|---|
+| 0 — Registro | Coletar e organizar eventos | “Você registrou...” |
+| 1 — Descrição | Mostrar frequências e distribuições | “Nos registros, apareceu...” |
+| 2 — Hipótese | Identificar recorrências com limitações | “Pode haver uma associação...” |
+| 3 — Reconhecimento | Incorporar avaliação do usuário | “Você reconheceu este contexto como difícil...” |
+| 4 — Apoio personalizado | Oferecer plano e lembrete autorizado | “Quer revisar seu plano?” |
+| 5 — Avaliação preditiva | Testar estimativas em dados futuros e avaliar calibração | Só comunicar estimativas com validação e incerteza explícita |
+
+A etapa 5 não faz parte do MVP e não deve ser considerada uma entrega garantida.
+
+## 14.6. Plano de validação antes de qualquer previsão
+
+Antes de qualquer funcionalidade que use linguagem de risco futuro, será necessário:
+
+- definir claramente o evento que se deseja estimar e o horizonte temporal;
+- definir o que conta como oportunidade de exposição;
+- verificar qualidade e representatividade dos registros;
+- separar dados de desenvolvimento e avaliação por tempo;
+- avaliar desempenho por pessoa, não apenas uma média geral;
+- medir calibração e falsos positivos, além de sensibilidade;
+- avaliar quantos alertas seriam enviados e quantos seriam inúteis;
+- analisar se os resultados mudam com o tempo ou com mudanças de rotina;
+- avaliar impacto emocional, fadiga, privacidade e segurança;
+- testar se o apoio realmente melhora um resultado próximo ou relevante;
+- realizar estudos apropriados, com revisão ética quando houver pesquisa com participantes.
+
+Ensaios micro-randomizados podem ser considerados em uma fase de pesquisa para testar componentes de mensagens e seus efeitos de curto prazo. Não devem ser confundidos com testes comuns de software nem realizados sem protocolo e governança adequados.
+
+## 14.7. Decisões que ficam estabelecidas para o projeto
+
+Com base na pesquisa, ficam propostas as seguintes regras de produto e algoritmo:
+
+1. O App-ego será inicialmente um sistema de autoconhecimento e apoio, não um previsor de recaídas.
+2. Os registros de episódio, vontade, resistência e situação cotidiana terão valor analítico próprio.
+3. A análise considerará antecedentes, comportamento e consequências.
+4. A frequência de exposição será considerada antes de comparar contextos.
+5. Fatores protetores e estratégias bem-sucedidas serão analisados junto dos fatores de risco.
+6. Dados ausentes nunca serão interpretados como ausência de episódio ou de vontade.
+7. Toda hipótese deverá mostrar evidências, período, quantidade de registros e limitações.
+8. Notificações contextuais dependerão de autorização, regras explícitas, limites de frequência e avaliação de utilidade.
+9. Categorias de comportamento serão validadas separadamente; não haverá generalização automática de substâncias para comportamentos.
+10. Segurança clínica, privacidade e LGPD serão requisitos de projeto desde o início.
+
+Estas decisões orientam a futura implementação, mas não substituem a aprovação do escopo inicial e da arquitetura técnica.
+
+## 14.8. Referências adicionais da pesquisa
+
+1. Serre F, Fatseas M, Swendsen J, Auriacombe M. (2015). *Ecological momentary assessment in the investigation of craving and substance use in daily life: a systematic review.* Drug and Alcohol Dependence, 148, 1–20. DOI: https://doi.org/10.1016/j.drugalcdep.2014.12.024. [PubMed](https://pubmed.ncbi.nlm.nih.gov/25637078/).
+2. Nahum-Shani I, Smith SN, Spring BJ, Collins LM, Witkiewitz K, Tewari A, Murphy SA. (2018). *Just-in-Time Adaptive Interventions (JITAIs) in Mobile Health: Key Components and Design Principles for Ongoing Health Behavior Support.* Annals of Behavioral Medicine, 52(6), 446–462. DOI: https://doi.org/10.1007/s12160-016-9830-8. [PubMed](https://pubmed.ncbi.nlm.nih.gov/27663578/).
+3. Garnett C et al. (2022). *Technology-mediated just-in-time adaptive interventions (JITAIs) to reduce harmful substance use: a systematic review.* Addiction. [PubMed](https://pubmed.ncbi.nlm.nih.gov/34514668/) · [Texto completo](https://pmc.ncbi.nlm.nih.gov/articles/PMC8918048/).
+4. Kovalchik SA, Martino SC, Collins RL, Shadel WG, D’Amico EJ, Becker K, et al. (2018). *Scaled Inverse Probability Weighting: A Method to Assess Potential Bias Due to Event Nonreporting in Ecological Momentary Assessment Studies.* Journal of Educational and Behavioral Statistics, 43(3). DOI: https://doi.org/10.3102/1076998617738241.
+5. Klasnja P, Hekler EB, Shiffman S, Boruvka A, Almirall D, Tewari A, Murphy SA. (2015). *Microrandomized trials: An experimental design for developing just-in-time adaptive interventions.* Health Psychology, 34S, 1220–1228. DOI: https://doi.org/10.1037/hea0000305. [PubMed](https://pubmed.ncbi.nlm.nih.gov/26651463/).
+6. Substance Abuse and Mental Health Services Administration (SAMHSA). (2023). *TIP 65: Counseling Approaches To Promote Recovery From Problematic Substance Use and Related Issues*, especialmente capítulo 3 — Counseling Approaches for Promoting Harm Reduction and Preventing Recurrence. [NCBI Bookshelf](https://www.ncbi.nlm.nih.gov/books/NBK601490/).
+7. World Health Organization. *Gaming disorder — ICD-11: frequently asked questions.* [WHO](https://www.who.int/standards/classifications/frequently-asked-questions/gaming-disorder/).
+8. Brand M, Antons S, Bőthe B, Demetrovics Z, Fineberg NA, Jimenez-Murcia S, et al. (2025). *Current Advances in Behavioral Addictions: From Fundamental Research to Clinical Practice.* American Journal of Psychiatry, 182(2), 155–163. DOI: https://doi.org/10.1176/appi.ajp.20240092. [PubMed](https://pubmed.ncbi.nlm.nih.gov/39659159/).
+9. Brasil. Lei nº 13.709, de 14 de agosto de 2018 — Lei Geral de Proteção de Dados Pessoais (LGPD), texto atualizado. [Câmara dos Deputados](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html).
+10. World Health Organization. *Management of alcohol withdrawal — mhGAP Evidence Centre.* [WHO](https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme/evidence-centre/alcohol-use-disorders/management-of-alcohol-withdrawal).
+
+**Nota sobre a evidência:** as referências têm populações, métodos e objetivos diferentes. Elas fundamentam decisões de desenho e cautela; não comprovam que o App-ego, como produto, seja eficaz. A eficácia e a segurança das funcionalidades deverão ser avaliadas em estudos próprios.
